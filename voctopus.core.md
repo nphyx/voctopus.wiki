@@ -27,17 +27,21 @@ Voctopus Core
 
 This contains the core Voctopus object.
 
+Quick definition of terms:
+1 octant = one voxel at a given depth
+1 octet = 8 octants, or one tree node
 
+
+**Members:**
+
++ octantSize
++ startSize
 
 
 #Functions
 ***
 ## Voctopus
 ### Voctopus()  &#x21e8; 
-
-Quick definition of terms:
-1 octant = one voxel at a given depth
-1 octet = 8 octants, or one tree node
 
 TODO: Deal with endianness in buffer
 
@@ -113,8 +117,7 @@ octets are added to the freedOctets array.
 ### expand(this.depth)  &#x21e8; 
 
 Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
-should be avoided until neccessary. Could result in out of memory errors.
-TODO: verify data integrity in test
+should be avoided until neccessary.
 
 
 
