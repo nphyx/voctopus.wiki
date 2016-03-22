@@ -9,14 +9,22 @@
 
  - [sump8](#sump8)
 
- - [maxOctreeSize](#maxOctreeSize)
+ - [fullOctreeSize](#fullOctreeSize)
+
+ - [maxAddressableOctreeDepth](#maxAddressableOctreeDepth)
+
+ - [maxOctreeDensityFactor](#maxOctreeDensityFactor)
 
  - [npot](#npot)
 
  - [loop3D](#loop3D)
 
+ - [coordinateSpace](#coordinateSpace)
+
 # Description
-This module contains an assortment of functions used internally in Voctopus.
+This module contains an assortment of functions used internally in Voctopus, as well
+as some functions for analyzing octree properties for experimental purposes (they
+help find "sweet spots" for initial octree memory allocations)
 
 
 
@@ -48,7 +56,7 @@ Setter for Uint24.
 
 ***
 ## sump8
-### sump8(n)  &#x21e8; `int`
+### sump8(n)  &#x21e8; `Float64`
 
 Sum of powers of 8 up to n. Used in various calculations.
 
@@ -58,15 +66,15 @@ Sum of powers of 8 up to n. Used in various calculations.
 
 | name | type | description |
 |------|------|-------------|
-| **n** | `int` | highest power of 8 |
+| **n** | `int` | highest power of 8, up to 24 (after which precision errors become a problem) |
 
-**Returns**: `int`
+**Returns**: `Float64`
 
 ***
-## maxOctreeSize
-### maxOctreeSize(depth, size)  &#x21e8; `int`
+## fullOctreeSize
+### fullOctreeSize(octantSize, depth)  &#x21e8; `int`
 
-Figures out the maximum size of a voctopus octree.
+Figures out the maximum size of a voctopus octree, assuming it's 100% dense (e.g. filled with random noise).
 
 
 
@@ -74,10 +82,45 @@ Figures out the maximum size of a voctopus octree.
 
 | name | type | description |
 |------|------|-------------|
+| **octantSize** | `int` | size of a single octant in the tree |
 | **depth** | `int` | octree depth |
-| **size** | `int` | size of a single octant in the tree |
 
 **Returns**: `int`
+
+***
+## maxAddressableOctreeDepth
+### maxAddressableOctreeDepth(octantSize)  &#x21e8; `int`
+
+Discover the maximum addressable depth for an octree schema at 100% density. Note 
+that this is not very useful on its own because ArrayBuffers have a hard limit of 
+2gb, and this can produce buffers sized in EXABYTES if used naively!
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **octantSize** | `int` | (in bytes) |
+
+**Returns**: `int`depth
+
+***
+## maxOctreeDensityFactor
+### maxOctreeDensityFactor(octantSize, depth, limit)  &#x21e8; 
+
+Find the maximum density factor of an octree given an octantSize, depth, and memory limit. Voctopus figures out how much memory to allocate based on its octant size, depth and density factor.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **octantSize** | `int` | size of a single octant in bytes |
+| **depth** | `int` | octree depth |
+| **limit** | `int` | memory limit in bytes |
+
 
 ***
 ## npot
@@ -113,6 +156,21 @@ for each iteration of each loop as supplied in the cbs parameter.
 | **cbs** | `Object` | callback object {x:f(vector),y:f(vector),z:f(vector)} |
 
 **Returns**: `undefined`
+
+***
+## coordinateSpace
+### coordinateSpace(depth)  &#x21e8; 
+
+Find the coordinate space (size of a single octree axis) for a given depth.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **depth** | `int` | octree depth |
+
 
 
 

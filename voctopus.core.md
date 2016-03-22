@@ -35,7 +35,6 @@ Quick definition of terms:
 **Members:**
 
 + octantSize
-+ startSize
 
 
 #Functions
