@@ -9,6 +9,8 @@
 
  - [sump8](#sump8)
 
+ - [octantIdentity](#octantIdentity)
+
  - [fullOctreeSize](#fullOctreeSize)
 
  - [maxAddressableOctreeDepth](#maxAddressableOctreeDepth)
@@ -69,6 +71,24 @@ Sum of powers of 8 up to n. Used in various calculations.
 | **n** | `int` | highest power of 8, up to 24 (after which precision errors become a problem) |
 
 **Returns**: `Float64`
+
+***
+## octantIdentity
+### octantIdentity(vector, d)  &#x21e8; `int`
+
+Find the cardinal identity (0-7) of an octant. Octets contain 8 octants, so in 
+x,y,z order they live at identities 0-7.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **vector** | `vector` | representing the absolute coordinate of a voxel at max depth |
+| **d** | `int` | depth offset (max depth - current depth) |
+
+**Returns**: `int`identity
 
 ***
 ## fullOctreeSize

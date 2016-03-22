@@ -3,11 +3,17 @@
 * [Description &amp; Usage](#description)
 * [Functions](#functions)
 
- - [Voctopus](#Voctopus)
-
  - [traverse](#traverse)
 
  - [walk](#walk)
+
+ - [get](#get)
+
+ - [set](#set)
+
+ - [getVoxel](#getVoxel)
+
+ - [setVoxel](#setVoxel)
 
  - [getEmptyOctet](#getEmptyOctet)
 
@@ -18,8 +24,6 @@
  - [expand](#expand)
 
  - [initializeOctet](#initializeOctet)
-
- - [octantOffset](#octantOffset)
 
 # Description
 Voctopus Core
@@ -35,20 +39,10 @@ Quick definition of terms:
 **Members:**
 
 + octantSize
++ startSize
 
 
 #Functions
-***
-## Voctopus
-### Voctopus()  &#x21e8; 
-
-TODO: Deal with endianness in buffer
-
-
-
-
-
-
 ***
 ## traverse
 ### traverse()  &#x21e8; 
@@ -64,7 +58,7 @@ init = true.
 
 ***
 ## walk
-### walk()  &#x21e8; 
+### walk(v, init)  &#x21e8; `ArrayBuffer`
 
 Walks the octree from the root to the supplied position vector, building an
 array of indices of each octet as it goes, then returns the array. Optionally
@@ -72,8 +66,81 @@ initializes octets when init = true.
 
 
 
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinate vector of the target voxel |
+| **init** | `bool` | if true, initializes new octants as it walks (default false) |
+
+**Returns**: `ArrayBuffer`indexes of octant at each branch
+
+***
+## get
+### get(index)  &#x21e8; `undefined`
+
+Gets the properties of an octant at the specified index.
 
 
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **index** | `int` | Gets the properties of an octant at the specified index. |
+
+**Returns**: `undefined`
+
+***
+## set
+### set(index, props)  &#x21e8; `undefined`
+
+Sets the properties of an octant at the specified index.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **index** | `int` | Sets the properties of an octant at the specified index. |
+| **props** | `object` | a property object, members corresponding to the schema |
+
+**Returns**: `undefined`
+
+***
+## getVoxel
+### getVoxel(v, props)  &#x21e8; `undefined`
+
+Gets the properties of an octant at a given coordinate vector.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | [x,y,z] position |
+| **props** | `object` | a property object, members corresponding to the schema |
+
+**Returns**: `undefined`
+
+***
+## setVoxel
+### setVoxel(v, props)  &#x21e8; `undefined`
+
+Sets the properties of an octant at a given coordinate vector..
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | [x,y,z] position |
+| **props** | `object` | a property object, members corresponding to the schema |
+
+**Returns**: `undefined`
 
 ***
 ## getEmptyOctet
@@ -90,7 +157,7 @@ via Voctopus#expand (side effect warning).
 
 ***
 ## allocateOctet
-### allocateOctet()  &#x21e8; 
+### allocateOctet()  &#x21e8; `int`
 
 Allocates an octet, returning its address and incrementing the nextOctet pointer.
 
@@ -98,10 +165,11 @@ Allocates an octet, returning its address and incrementing the nextOctet pointer
 
 
 
+**Returns**: `int`new octet beginning address
 
 ***
 ## prune
-### prune()  &#x21e8; 
+### prune()  &#x21e8; `bool`
 
 Prunes redundant octets (those which are empty or have identical values). Freed
 octets are added to the freedOctets array.
@@ -110,27 +178,24 @@ octets are added to the freedOctets array.
 
 
 
+**Returns**: `bool`true on success or nothing to be done, false on failure
 
 ***
 ## expand
-### expand(this.depth)  &#x21e8; 
+### expand()  &#x21e8; `bool`
 
 Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
 should be avoided until neccessary.
 
 
 
-**Parameters**
 
-| name | type | description |
-|------|------|-------------|
-| **this.depth** | `int` | max depth of tree |
 
-**Returns**: true if the voctopus was expanded, otherwise false
+**Returns**: `bool`true if the voctopus was expanded, otherwise false
 
 ***
 ## initializeOctet
-### initializeOctet(o)  &#x21e8; 
+### initializeOctet(o)  &#x21e8; `undefined`
 
 Initializes the values of an entire octet to 0.
 
@@ -142,22 +207,7 @@ Initializes the values of an entire octet to 0.
 |------|------|-------------|
 | **o** | `int` | byteOffset for start of octet |
 
-
-***
-## octantOffset
-### octantOffset(v, d)  &#x21e8; 
-
-Returns the identity (0-7) of the suboctant at depth d, position v
-
-
-
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **v** |  | global coordinate of voxel |
-| **d** |  | depth to check |
-
+**Returns**: `undefined`
 
 
 
