@@ -3,6 +3,8 @@
 * [Description &amp; Usage](#description)
 * [Functions](#functions)
 
+ - [setOctet](#setOctet)
+
  - [traverse](#traverse)
 
  - [walk](#walk)
@@ -44,8 +46,48 @@ Quick definition of terms:
 
 #Functions
 ***
+## setOctet
+### setOctet(index, data)  &#x21e8; `undefined`
+
+Sets the data for each element in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal.
+
+**Example**:
+```js
+```javascript
+let voc = new Voctopus(6);
+let data = array[
+	 {}, // members may be empty, but must be present so the indexes are correct
+	 {r:210,g:12,b:14,m:2}, // can use all properties
+	 {r:7},   // or
+	 {g:82},  // any
+	 {b:36},  // combination
+	 {r:255}, // thereof
+	 {},
+	 {}
+];
+// in this example, traverse to the second-lowest depth to find the pointer
+let index = voc.traverse([0,0,1], voc.depth-1, true).p;
+voc.set.octet(index, data); // and done!
+```
+```
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **index** | `int` | Sets the data for each element in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal. |
+| **data** | `array` | 8-element array of objects containing voxel properties |
+
+**Returns**: `undefined`
+
+***
 ## traverse
-### traverse()  &#x21e8; 
+### traverse(v, init)  &#x21e8; `int`
 
 Traverses the octree from the root to the supplied position vector, returning
 the buffer index of the leaf octant. Optionally initializes new octets when
@@ -53,8 +95,14 @@ init = true.
 
 
 
+**Parameters**
 
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinate vector of the target voxel |
+| **init** | `bool` | if true, initializes new octants as it walks (default false) |
 
+**Returns**: `int`index
 
 ***
 ## walk
