@@ -5,9 +5,9 @@
 
  - [setOctet](#setOctet)
 
- - [traverse](#traverse)
-
  - [walk](#walk)
+
+ - [init](#init)
 
  - [get](#get)
 
@@ -17,11 +17,7 @@
 
  - [setVoxel](#setVoxel)
 
- - [getEmptyOctet](#getEmptyOctet)
-
- - [allocateOctet](#allocateOctet)
-
- - [prune](#prune)
+ - [allocateOctets](#allocateOctets)
 
  - [expand](#expand)
 
@@ -67,8 +63,9 @@ let data = array[
 	 {},
 	 {}
 ];
-// in this example, traverse to the second-lowest depth to find the pointer
-let index = voc.traverse([0,0,1], voc.depth-1, true).p;
+// in this example, walk to the second-lowest depth to find the pointer
+voc.init([0,0,1]);
+let index = voc.walk([0,0,1]).p;
 voc.set.octet(index, data); // and done!
 ```
 ```
@@ -86,27 +83,8 @@ same octet, since it avoids redundant traversal. |
 **Returns**: `undefined`
 
 ***
-## traverse
-### traverse(v, init)  &#x21e8; `int`
-
-Traverses the octree from the root to the supplied position vector, returning
-the buffer index of the leaf octant. Optionally initializes new octets when
-init = true.
-
-
-
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **v** | `vector` | coordinate vector of the target voxel |
-| **init** | `bool` | if true, initializes new octants as it walks (default false) |
-
-**Returns**: `int`index
-
-***
 ## walk
-### walk(v, init)  &#x21e8; `ArrayBuffer`
+### walk(v, depth, startPointer)  &#x21e8; `ArrayBuffer`
 
 Walks the octree from the root to the supplied position vector, building an
 array of indices of each octet as it goes, then returns the array. Optionally
@@ -119,9 +97,29 @@ initializes octets when init = true.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | coordinate vector of the target voxel |
-| **init** | `bool` | if true, initializes new octants as it walks (default false) |
+| **depth** | `int` | maximum depth to walk to (default this.depth) |
+| **startPointer** | `int` | start pointer (defaults to start of root octet) |
 
 **Returns**: `ArrayBuffer`indexes of octant at each branch
+
+***
+## init
+### init(v, depth, init)  &#x21e8; `int`
+
+Initializes a voxel at the supplied vector and branch depth, walking down the
+tree and allocating voxels at each level until it hits the end.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinate vector of the target voxel |
+| **depth** | `int` | depth to walk to (default this.depth) |
+| **init** | `bool` | if true, initializes new octants as it walks (default false) |
+
+**Returns**: `int`index
 
 ***
 ## get
@@ -158,7 +156,7 @@ Sets the properties of an octant at the specified index.
 
 ***
 ## getVoxel
-### getVoxel(v, props)  &#x21e8; `undefined`
+### getVoxel(v)  &#x21e8; `undefined`
 
 Gets the properties of an octant at a given coordinate vector.
 
@@ -169,7 +167,6 @@ Gets the properties of an octant at a given coordinate vector.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | [x,y,z] position |
-| **props** | `object` | a property object, members corresponding to the schema |
 
 **Returns**: `undefined`
 
@@ -191,33 +188,25 @@ Sets the properties of an octant at a given coordinate vector..
 **Returns**: `undefined`
 
 ***
-## getEmptyOctet
-### getEmptyOctet()  &#x21e8; 
+## allocateOctets
+### allocateOctets(count)  &#x21e8; `array`
 
-Returns the next available unused octet position, calling Voctopus#allocateOctet
-if a previously freed octet is available, which may in turn trigger an expansion
-via Voctopus#expand (side effect warning).
-
+Returns the next available unused octet position, calling Voctopus#expand
+if it needs to create more space.
 
 
 
+**Parameters**
 
+| name | type | description |
+|------|------|-------------|
+| **count** | `int` | number of octets to allocate (default 1) |
 
-***
-## allocateOctet
-### allocateOctet()  &#x21e8; `int`
-
-Allocates an octet, returning its address and incrementing the nextOctet pointer.
-
-
-
-
-
-**Returns**: `int`new octet beginning address
+**Returns**: `array`array of new pointers
 
 ***
-## prune
-### prune()  &#x21e8; `bool`
+## expand
+### expand()  &#x21e8; `bool``bool`
 
 Prunes redundant octets (those which are empty or have identical values). Freed
 octets are added to the freedOctets array.
@@ -228,17 +217,16 @@ octets are added to the freedOctets array.
 
 **Returns**: `bool`true on success or nothing to be done, false on failure
 
-***
-## expand
-### expand()  &#x21e8; `bool`
+Voctopus.prototype.prune = function() {
+	var d = 0, cursor = this.octantSize, nextOctet = 0, pointer = this.schema.find((el) => el.label === "p");
+	function checkOctet() {
+			
+	}
+}
 
+/**
 Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
 should be avoided until neccessary.
-
-
-
-
-
 **Returns**: `bool`true if the voctopus was expanded, otherwise false
 
 ***
