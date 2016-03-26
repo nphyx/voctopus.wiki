@@ -5,24 +5,6 @@
 
  - [setOctet](#setOctet)
 
- - [walk](#walk)
-
- - [init](#init)
-
- - [get](#get)
-
- - [set](#set)
-
- - [getVoxel](#getVoxel)
-
- - [setVoxel](#setVoxel)
-
- - [allocateOctets](#allocateOctets)
-
- - [expand](#expand)
-
- - [initializeOctet](#initializeOctet)
-
 # Description
 Voctopus Core
 =============
@@ -34,10 +16,6 @@ Quick definition of terms:
 1 octet = 8 octants, or one tree node
 
 
-**Members:**
-
-+ octantSize
-+ startSize
 
 
 #Functions
@@ -51,7 +29,6 @@ same octet, since it avoids redundant traversal.
 
 **Example**:
 ```js
-```javascript
 let voc = new Voctopus(6);
 let data = array[
 	 {}, // members may be empty, but must be present so the indexes are correct
@@ -68,7 +45,6 @@ voc.init([0,0,1]);
 let index = voc.walk([0,0,1]).p;
 voc.set.octet(index, data); // and done!
 ```
-```
 
 
 **Parameters**
@@ -82,6 +58,26 @@ same octet, since it avoids redundant traversal. |
 
 **Returns**: `undefined`
 
+
+## Class: The Voctopus constructor. Accepts a maximum depth value and a schema (see the schemas
+module for more info).
+Voctopus Core
+=============
+
+This contains the core Voctopus object.
+
+Quick definition of terms:
+1 octant = one voxel at a given depth
+1 octet = 8 octants, or one tree node
+
+**octantSize**:  , calculate the size of a single octant based on the sum of lengths of properties 
+in the schema. the size of an octant is just the size of 8 octets
+**startSize**:  , Set up the ArrayBuffer as a power of two, so that it can be used as a WebGL
+texture more efficiently. The minimum size should be keyed to the minimum octant
+size times nine because that corresponds to a tree of depth 2, the minimum useful
+tree. Optimistically assume that deeper trees will be mostly sparse, which should
+be true for very large trees (and for small trees, expanding the buffer won't
+be as expensive).
 ***
 ## walk
 ### walk(v, depth, startPointer)  &#x21e8; `ArrayBuffer`
@@ -123,7 +119,7 @@ tree and allocating voxels at each level until it hits the end.
 
 ***
 ## get
-### get(index)  &#x21e8; `undefined`
+### get(index)  &#x21e8; `voxel`
 
 Gets the properties of an octant at the specified index.
 
@@ -135,7 +131,7 @@ Gets the properties of an octant at the specified index.
 |------|------|-------------|
 | **index** | `int` | Gets the properties of an octant at the specified index. |
 
-**Returns**: `undefined`
+**Returns**: `voxel`
 
 ***
 ## set
@@ -156,9 +152,9 @@ Sets the properties of an octant at the specified index.
 
 ***
 ## getVoxel
-### getVoxel(v)  &#x21e8; `undefined`
+### getVoxel(v)  &#x21e8; `voxel`
 
-Gets the properties of an octant at a given coordinate vector.
+Gets the properties of a voxel at a given coordinate vector.
 
 
 
@@ -168,11 +164,11 @@ Gets the properties of an octant at a given coordinate vector.
 |------|------|-------------|
 | **v** | `vector` | [x,y,z] position |
 
-**Returns**: `undefined`
+**Returns**: `voxel`
 
 ***
 ## setVoxel
-### setVoxel(v, props)  &#x21e8; `undefined`
+### setVoxel(v, props)  &#x21e8; `index`
 
 Sets the properties of an octant at a given coordinate vector..
 
@@ -185,7 +181,7 @@ Sets the properties of an octant at a given coordinate vector..
 | **v** | `vector` | [x,y,z] position |
 | **props** | `object` | a property object, members corresponding to the schema |
 
-**Returns**: `undefined`
+**Returns**: `index`pointer to the voxel that was set
 
 ***
 ## allocateOctets
@@ -206,45 +202,16 @@ if it needs to create more space.
 
 ***
 ## expand
-### expand()  &#x21e8; `bool``bool`
+### expand()  &#x21e8; `bool`
 
-Prunes redundant octets (those which are empty or have identical values). Freed
-octets are added to the freedOctets array.
-
-
-
-
-
-**Returns**: `bool`true on success or nothing to be done, false on failure
-
-Voctopus.prototype.prune = function() {
-	var d = 0, cursor = this.octantSize, nextOctet = 0, pointer = this.schema.find((el) => el.label === "p");
-	function checkOctet() {
-			
-	}
-}
-
-/**
 Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
 should be avoided until neccessary.
+
+
+
+
+
 **Returns**: `bool`true if the voctopus was expanded, otherwise false
-
-***
-## initializeOctet
-### initializeOctet(o)  &#x21e8; `undefined`
-
-Initializes the values of an entire octet to 0.
-
-
-
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **o** | `int` | byteOffset for start of octet |
-
-**Returns**: `undefined`
-
 
 
 
