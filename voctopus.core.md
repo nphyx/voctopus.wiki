@@ -62,7 +62,7 @@ module for more info).
 
 ***
 ## walk
-### walk(v, depth, startPointer)  &#x21e8; `ArrayBuffer`
+### walk(v, depth, startPointer)  &#x21e8; `array`
 
 Walks the octree from the root to the supplied position vector, building an
 array of indices of each octet as it goes, then returns the array. Optionally
@@ -78,7 +78,7 @@ initializes octets when init = true.
 | **depth** | `int` | maximum depth to walk to (default this.depth) |
 | **startPointer** | `int` | start pointer (defaults to start of root octet) |
 
-**Returns**: `ArrayBuffer`indexes of octant at each branch
+**Returns**: `array`indexes of octant at each branch
 
 ***
 ## init
