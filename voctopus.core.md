@@ -3,6 +3,24 @@
 * [Description &amp; Usage](#description)
 * [Functions](#functions)
 
+ - [Voctopus](#Voctopus)
+
+ - [walk](#walk)
+
+ - [init](#init)
+
+ - [get](#get)
+
+ - [set](#set)
+
+ - [getVoxel](#getVoxel)
+
+ - [setVoxel](#setVoxel)
+
+ - [allocateOctets](#allocateOctets)
+
+ - [expand](#expand)
+
  - [setOctet](#setOctet)
 
 # Description
@@ -12,72 +30,36 @@ Voctopus Core
 This contains the core Voctopus object.
 
 Quick definition of terms:
-1 octant = one voxel at a given depth
-1 octet = 8 octants, or one tree node
+
+* 1 octant = one voxel at a given depth
+* 1 octet = 8 octants, or one tree node
 
 
+**Members:**
+
++ octantSize
++ startSize
 
 
 #Functions
 ***
-## setOctet
-### setOctet(index, data)  &#x21e8; `undefined`
+## Voctopus
+### Voctopus(depth, schema)  &#x21e8; `Voctopus`
 
-Sets the data for each element in an octet. Pointers are managed automatically.
-This can be a big performance boost when you have multiple voxels to write to the
-same octet, since it avoids redundant traversal.
+The Voctopus constructor. Accepts a maximum depth value and a schema (see the schemas
+module for more info).
 
-**Example**:
-```js
-let voc = new Voctopus(6);
-let data = array[
-	 {}, // members may be empty, but must be present so the indexes are correct
-	 {r:210,g:12,b:14,m:2}, // can use all properties
-	 {r:7},   // or
-	 {g:82},  // any
-	 {b:36},  // combination
-	 {r:255}, // thereof
-	 {},
-	 {}
-];
-// in this example, walk to the second-lowest depth to find the pointer
-voc.init([0,0,1]);
-let index = voc.walk([0,0,1]).p;
-voc.set.octet(index, data); // and done!
-```
 
 
 **Parameters**
 
 | name | type | description |
 |------|------|-------------|
-| **index** | `int` | Sets the data for each element in an octet. Pointers are managed automatically.
-This can be a big performance boost when you have multiple voxels to write to the
-same octet, since it avoids redundant traversal. |
-| **data** | `array` | 8-element array of objects containing voxel properties |
+| **depth** | `int` | maximum depth of tree |
+| **schema** | `Array` | data |
 
-**Returns**: `undefined`
+**Returns**: `Voctopus`
 
-
-## Class: The Voctopus constructor. Accepts a maximum depth value and a schema (see the schemas
-module for more info).
-Voctopus Core
-=============
-
-This contains the core Voctopus object.
-
-Quick definition of terms:
-1 octant = one voxel at a given depth
-1 octet = 8 octants, or one tree node
-
-**octantSize**:  , calculate the size of a single octant based on the sum of lengths of properties 
-in the schema. the size of an octant is just the size of 8 octets
-**startSize**:  , Set up the ArrayBuffer as a power of two, so that it can be used as a WebGL
-texture more efficiently. The minimum size should be keyed to the minimum octant
-size times nine because that corresponds to a tree of depth 2, the minimum useful
-tree. Optimistically assume that deeper trees will be mostly sparse, which should
-be true for very large trees (and for small trees, expanding the buffer won't
-be as expensive).
 ***
 ## walk
 ### walk(v, depth, startPointer)  &#x21e8; `ArrayBuffer`
@@ -212,6 +194,46 @@ should be avoided until neccessary.
 
 
 **Returns**: `bool`true if the voctopus was expanded, otherwise false
+
+***
+## setOctet
+### setOctet(index, data)  &#x21e8; `undefined`
+
+Sets the data for each element in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal.
+
+**Example**:
+```js
+let voc = new Voctopus(6);
+let data = array[
+	 {}, // members may be empty, but must be present so the indexes are correct
+	 {r:210,g:12,b:14,m:2}, // can use all properties
+	 {r:7},   // or
+	 {g:82},  // any
+	 {b:36},  // combination
+	 {r:255}, // thereof
+	 {},
+	 {}
+];
+// in this example, walk to the second-lowest depth to find the pointer
+voc.init([0,0,1]);
+let index = voc.walk([0,0,1]).p;
+voc.set.octet(index, data); // and done!
+```
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **index** | `int` | Sets the data for each element in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal. |
+| **data** | `array` | 8-element array of objects containing voxel properties |
+
+**Returns**: `undefined`
+
 
 
 
