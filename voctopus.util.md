@@ -11,6 +11,8 @@
 
  - [octantIdentity](#octantIdentity)
 
+ - [octantOffset](#octantOffset)
+
  - [fullOctreeSize](#fullOctreeSize)
 
  - [maxAddressableOctreeDepth](#maxAddressableOctreeDepth)
@@ -74,7 +76,7 @@ Sum of powers of 8 up to n. Used in various calculations.
 
 ***
 ## octantIdentity
-### octantIdentity(vector, d)  &#x21e8; `int`
+### octantIdentity(vector, dc, dm)  &#x21e8; `int`
 
 Find the cardinal identity (0-7) of an octant. Octets contain 8 octants, so in 
 x,y,z order they live at identities 0-7.
@@ -86,9 +88,29 @@ x,y,z order they live at identities 0-7.
 | name | type | description |
 |------|------|-------------|
 | **vector** | `vector` | representing the absolute coordinate of a voxel at max depth |
-| **d** | `int` | depth offset (max depth - current depth) |
+| **dc** | `int` | current depth (zero-indexed) |
+| **dm** | `int` | maximum depth |
 
 **Returns**: `int`identity
+
+***
+## octantOffset
+### octantOffset(vector, dc, dm, os)  &#x21e8; `int`
+
+Find the offset of an octant.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **vector** | `vector` | representing the absolute coordinate of a voxel at max depth |
+| **dc** | `int` | current depth (zero-indexed) |
+| **dm** | `int` | maximum depth |
+| **os** | `int` | octant size |
+
+**Returns**: `int`offset
 
 ***
 ## fullOctreeSize

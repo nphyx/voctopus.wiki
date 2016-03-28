@@ -21,6 +21,8 @@
 
  - [expand](#expand)
 
+ - [getOctet](#getOctet)
+
  - [setOctet](#setOctet)
 
 # Description
@@ -62,7 +64,7 @@ module for more info).
 
 ***
 ## walk
-### walk(v, depth, startPointer)  &#x21e8; `array`
+### walk(v, depth, c)  &#x21e8; `array`
 
 Walks the octree from the root to the supplied position vector, building an
 array of indices of each octet as it goes, then returns the array. Optionally
@@ -75,8 +77,8 @@ initializes octets when init = true.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | coordinate vector of the target voxel |
-| **depth** | `int` | maximum depth to walk to (default this.depth) |
-| **startPointer** | `int` | start pointer (defaults to start of root octet) |
+| **depth** | `int` | number of depth levels to walk through (default this.depth) |
+| **c** | `int` | start pointer (defaults to start of root octet) |
 
 **Returns**: `array`indexes of octant at each branch
 
@@ -94,7 +96,7 @@ tree and allocating voxels at each level until it hits the end.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | coordinate vector of the target voxel |
-| **depth** | `int` | depth to walk to (default this.depth) |
+| **depth** | `int` | depth to initialize at (default this.depth) |
 | **init** | `bool` | if true, initializes new octants as it walks (default false) |
 
 **Returns**: `int`index
@@ -194,6 +196,22 @@ should be avoided until neccessary.
 
 
 **Returns**: `bool`true if the voctopus was expanded, otherwise false
+
+***
+## getOctet
+### getOctet(v)  &#x21e8; `array`
+
+Gets an array of each voxel in an octet.
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinates of voxel |
+
+**Returns**: `array`array of 8 voxels ordered by identity (@see voctopus/util#octetIdentity)
 
 ***
 ## setOctet
