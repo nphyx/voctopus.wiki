@@ -103,7 +103,7 @@ tree and allocating voxels at each level until it hits the end.
 
 ***
 ## get
-### get(index)  &#x21e8; `voxel`
+### get(ptr)  &#x21e8; `voxel`
 
 Gets the properties of an octant at the specified index.
 
@@ -113,15 +113,15 @@ Gets the properties of an octant at the specified index.
 
 | name | type | description |
 |------|------|-------------|
-| **index** | `int` | Gets the properties of an octant at the specified index. |
+| **ptr** | `int` | index to set |
 
 **Returns**: `voxel`
 
 ***
 ## set
-### set(index, props)  &#x21e8; `undefined`
+### set(ptr, props)  &#x21e8; `undefined`
 
-Sets the properties of an octant at the specified index.
+Sets the properties of an octant at the specified ptr.
 
 
 
@@ -129,7 +129,7 @@ Sets the properties of an octant at the specified index.
 
 | name | type | description |
 |------|------|-------------|
-| **index** | `int` | Sets the properties of an octant at the specified index. |
+| **ptr** | `int` | index to set |
 | **props** | `object` | a property object, members corresponding to the schema |
 
 **Returns**: `undefined`
