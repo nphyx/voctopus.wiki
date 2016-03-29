@@ -70,6 +70,10 @@ Walks the octree from the root to the supplied position vector, building an
 array of indices of each octet as it goes, then returns the array. Optionally
 initializes octets when init = true.
 
+**Example**:
+```js
+let voc = new Voctopus(5);
+```
 
 
 **Parameters**
@@ -89,6 +93,11 @@ initializes octets when init = true.
 Initializes a voxel at the supplied vector and branch depth, walking down the
 tree and allocating voxels at each level until it hits the end.
 
+**Example**:
+```js
+let voc = new Voctopus(5);
+voc.init([9,3,2]); // 1536 (index)
+```
 
 
 **Parameters**
@@ -103,43 +112,63 @@ tree and allocating voxels at each level until it hits the end.
 
 ***
 ## get
-### get(ptr)  &#x21e8; `voxel`
+### get(index)  &#x21e8; `voxel`
 
-Gets the properties of an octant at the specified index.
+Gets the properties of an octant at the specified index. If the index is invalid
+you'll get back garbage data, so use with care.
 
+**Example**:
+```js
+let voc = new Voctopus(5);
+let index = voc.init([9,3,2]); // initializes the voxel at 9,3,2 and returns its index 
+voc.get(index); // {r:0,g:0,b:0,m:0}
+```
 
 
 **Parameters**
 
 | name | type | description |
 |------|------|-------------|
-| **ptr** | `int` | index to set |
+| **index** | `int` | index to set |
 
 **Returns**: `voxel`
 
 ***
 ## set
-### set(ptr, props)  &#x21e8; `undefined`
+### set(index, voxel)  &#x21e8; `undefined`
 
-Sets the properties of an octant at the specified ptr.
+Sets the properties of an octant at the specified index. Be careful with using it 
+directly. If the index is off it will corrupt the octree.
 
+**Example**:
+```js
+let voc = new Voctopus(5);
+let index = voc.init([9,3,2]); // initializes the voxel at 9,3,2 and returns its index 
+voc.set(index, {r:232,g:19,b:22,m:4}); // you can supply all properties
+voc.set(index, {r:232,m:13}); // or just some of them 
+```
 
 
 **Parameters**
 
 | name | type | description |
 |------|------|-------------|
-| **ptr** | `int` | index to set |
-| **props** | `object` | a property object, members corresponding to the schema |
+| **index** | `int` | index to write to |
+| **voxel** | `object` | voxel data to write (may be partial) |
 
 **Returns**: `undefined`
 
 ***
 ## getVoxel
-### getVoxel(v)  &#x21e8; `voxel`
+### getVoxel(v, d)  &#x21e8; `voxel`
 
-Gets the properties of a voxel at a given coordinate vector.
+Gets the properties of a voxel at a given coordinate and (optional) depth.
 
+**Example**:
+```js
+var voc = new Voctopus(5, schemas.RGBM);
+voc.getVoxel([13,22,1], 4); // {r:0,g:0,b:0,m:0} (index)
+```
 
 
 **Parameters**
@@ -147,15 +176,21 @@ Gets the properties of a voxel at a given coordinate vector.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | [x,y,z] position |
+| **d** | `depth` | max depth to read from (default max depth) |
 
 **Returns**: `voxel`
 
 ***
 ## setVoxel
-### setVoxel(v, props)  &#x21e8; `index`
+### setVoxel(v, props, d)  &#x21e8; `index`
 
-Sets the properties of an octant at a given coordinate vector..
+Sets the properties of an octant at a given coordinate and (optional) depth.
 
+**Example**:
+```js
+var voc = new Voctopus(5, schemas.RGBM);
+voc.setVoxel([13,22,1], {r:122,g:187,b:1234,m:7}, 4); // 1536 (index)
+```
 
 
 **Parameters**
@@ -164,6 +199,7 @@ Sets the properties of an octant at a given coordinate vector..
 |------|------|-------------|
 | **v** | `vector` | [x,y,z] position |
 | **props** | `object` | a property object, members corresponding to the schema |
+| **d** | `depth` | depth to write at (default max depth) |
 
 **Returns**: `index`pointer to the voxel that was set
 
@@ -199,10 +235,20 @@ should be avoided until neccessary.
 
 ***
 ## getOctet
-### getOctet(v)  &#x21e8; `array`
+### getOctet(v, d)  &#x21e8; `array`
 
-Gets an array of each voxel in an octet.
+Gets an array of each voxel in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal. Octet location is automatically
+derived from the given vector so it doesn't have to point at the first voxel in
+the octet. If the octet doesn't currently exist in the tree it will be initialized.
 
+**Example**:
+```js
+let voc = new Voctopus(5, schemas.I8M16P);
+voc.getOctet([0,0,0], 3)
+	.map((voxel) => console.log(voxel)); // {m:0} (x8)
+```
 
 
 **Parameters**
@@ -210,20 +256,23 @@ Gets an array of each voxel in an octet.
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | coordinates of voxel |
+| **d** | `depth` | depth to write at (default max depth) |
 
 **Returns**: `array`array of 8 voxels ordered by identity (@see voctopus/util#octetIdentity)
 
 ***
 ## setOctet
-### setOctet(index, data)  &#x21e8; `undefined`
+### setOctet(v, data, d)  &#x21e8; `undefined`
 
 Sets the data for each element in an octet. Pointers are managed automatically.
 This can be a big performance boost when you have multiple voxels to write to the
-same octet, since it avoids redundant traversal.
+same octet, since it avoids redundant traversal. Octet location is automatically
+derived from the given vector so it doesn't have to point at the first voxel in
+the octet. If the octet doesn't currently exist in the tree it will be initialized.
 
 **Example**:
 ```js
-let voc = new Voctopus(6);
+let voc = new Voctopus(6, schemas.RGBM);
 let data = array[
 	 {}, // members may be empty, but must be present so the indexes are correct
 	 {r:210,g:12,b:14,m:2}, // can use all properties
@@ -235,9 +284,7 @@ let data = array[
 	 {}
 ];
 // in this example, walk to the second-lowest depth to find the pointer
-voc.init([0,0,1]);
-let index = voc.walk([0,0,1]).p;
-voc.set.octet(index, data); // and done!
+voc.set.octet([0,0,1], data); // and done!
 ```
 
 
@@ -245,10 +292,9 @@ voc.set.octet(index, data); // and done!
 
 | name | type | description |
 |------|------|-------------|
-| **index** | `int` | Sets the data for each element in an octet. Pointers are managed automatically.
-This can be a big performance boost when you have multiple voxels to write to the
-same octet, since it avoids redundant traversal. |
-| **data** | `array` | 8-element array of objects containing voxel properties |
+| **v** | `vector` | position vector for target octet |
+| **data** | `array` | data to write, as an array of 8 objects (see example) |
+| **d** | `depth` | depth to write at (default max depth) |
 
 **Returns**: `undefined`
 
