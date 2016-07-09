@@ -5,25 +5,25 @@
 
  - [Voctopus](#Voctopus)
 
- - [walk](#walk)
-
- - [init](#init)
+ - [expand](#expand)
 
  - [get](#get)
 
  - [set](#set)
 
+ - [init](#init)
+
+ - [walk](#walk)
+
  - [getVoxel](#getVoxel)
 
  - [setVoxel](#setVoxel)
 
- - [allocateOctets](#allocateOctets)
-
- - [expand](#expand)
-
- - [getOctet](#getOctet)
+ - [traverse](#traverse)
 
  - [setOctet](#setOctet)
+
+ - [getOctet](#getOctet)
 
 # Description
 Voctopus Core
@@ -63,56 +63,21 @@ module for more info).
 **Returns**: `Voctopus`
 
 ***
-## walk
-### walk(v, depth, c)  &#x21e8; `array`
+## expand
+### expand()  &#x21e8; `bool`
 
-Walks the octree from the root to the supplied position vector, building an
-array of indices of each octet as it goes, then returns the array. Optionally
-initializes octets when init = true.
-
-**Example**:
-```js
-let voc = new Voctopus(5);
-```
+Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
+should be avoided until neccessary.
 
 
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **v** | `vector` | coordinate vector of the target voxel |
-| **depth** | `int` | number of depth levels to walk through (default this.depth) |
-| **c** | `int` | start pointer (defaults to start of root octet) |
-
-**Returns**: `array`indexes of octant at each branch
-
-***
-## init
-### init(v, depth, init)  &#x21e8; `int`
-
-Initializes a voxel at the supplied vector and branch depth, walking down the
-tree and allocating voxels at each level until it hits the end.
-
-**Example**:
-```js
-let voc = new Voctopus(5);
-voc.init([9,3,2]); // 1536 (index)
-```
 
 
-**Parameters**
 
-| name | type | description |
-|------|------|-------------|
-| **v** | `vector` | coordinate vector of the target voxel |
-| **depth** | `int` | depth to initialize at (default this.depth) |
-| **init** | `bool` | if true, initializes new octants as it walks (default false) |
-
-**Returns**: `int`index
+**Returns**: `bool`true if the voctopus was expanded, otherwise false
 
 ***
 ## get
-### get(index)  &#x21e8; `voxel`
+### get(index, out)  &#x21e8; `voxel`
 
 Gets the properties of an octant at the specified index. If the index is invalid
 you'll get back garbage data, so use with care.
@@ -130,12 +95,13 @@ voc.get(index); // {r:0,g:0,b:0,m:0}
 | name | type | description |
 |------|------|-------------|
 | **index** | `int` | index to set |
+| **out** | `voxel` | out param (defaults to instance of this.voxel) |
 
 **Returns**: `voxel`
 
 ***
 ## set
-### set(index, voxel)  &#x21e8; `undefined`
+### set(p, r, g, b, a)  &#x21e8; `undefined`
 
 Sets the properties of an octant at the specified index. Be careful with using it 
 directly. If the index is off it will corrupt the octree.
@@ -144,8 +110,7 @@ directly. If the index is off it will corrupt the octree.
 ```js
 let voc = new Voctopus(5);
 let index = voc.init([9,3,2]); // initializes the voxel at 9,3,2 and returns its index 
-voc.set(index, {r:232,g:19,b:22,m:4}); // you can supply all properties
-voc.set(index, {r:232,m:13}); // or just some of them 
+voc.set(index, 232, 19, 224, 63); // r = 232, g = 19, b = 224, a = 64 
 ```
 
 
@@ -153,14 +118,64 @@ voc.set(index, {r:232,m:13}); // or just some of them
 
 | name | type | description |
 |------|------|-------------|
-| **index** | `int` | index to write to |
-| **voxel** | `object` | voxel data to write (may be partial) |
+| **p** | `int` | index to write to |
+| **r** | `int` | red channel |
+| **g** | `int` | green channel |
+| **b** | `int` | blue channel |
+| **a** | `int` | alpha channel |
 
 **Returns**: `undefined`
 
 ***
+## init
+### init(v, depth)  &#x21e8; `int`
+
+Initializes a voxel at the supplied vector and branch depth, walking down the
+tree and allocating voxels at each level until it hits the end.
+
+**Example**:
+```js
+let voc = new Voctopus(5);
+voc.init([9,3,2]); // 1536 (index)
+```
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinate vector of the target voxel |
+| **depth** | `int` | depth to initialize at (default max depth) |
+
+**Returns**: `int`index
+
+***
+## walk
+### walk(v, depth, p)  &#x21e8; `array`
+
+Walks the octree from the root to the supplied position vector, building an
+array of indices of each octet as it goes, then returns the array. Optionally
+initializes octets when init = true.
+
+**Example**:
+```js
+let voc = new Voctopus(5);
+```
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | coordinate vector of the target voxel |
+| **depth** | `int` | number of depth levels to walk through (default this.depth) |
+| **p** | `int` | start pointer (defaults to start of root octet) |
+
+**Returns**: `array`indexes of octant at each branch
+
+***
 ## getVoxel
-### getVoxel(v, d)  &#x21e8; `voxel`
+### getVoxel(v, out, d)  &#x21e8; `voxel`
 
 Gets the properties of a voxel at a given coordinate and (optional) depth.
 
@@ -176,6 +191,7 @@ voc.getVoxel([13,22,1], 4); // {r:0,g:0,b:0,m:0} (index)
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | [x,y,z] position |
+| **out** | `voxel` | out param (defaults to instance of this.voxel) |
 | **d** | `depth` | max depth to read from (default max depth) |
 
 **Returns**: `voxel`
@@ -204,11 +220,11 @@ voc.setVoxel([13,22,1], {r:122,g:187,b:1234,m:7}, 4); // 1536 (index)
 **Returns**: `index`pointer to the voxel that was set
 
 ***
-## allocateOctets
-### allocateOctets(count)  &#x21e8; `array`
+## traverse
+### traverse(v, depth)  &#x21e8; `int`
 
-Returns the next available unused octet position, calling Voctopus#expand
-if it needs to create more space.
+Steps through the tree until it finds the deepest voxel at the given coordinate,
+up to the given depth.
 
 
 
@@ -216,22 +232,48 @@ if it needs to create more space.
 
 | name | type | description |
 |------|------|-------------|
-| **count** | `int` | number of octets to allocate (default 1) |
+| **v** | `vector` | coordinate vector of the target voxel |
+| **depth** | `int` | depth to initialize at (default this.depth - 1) |
 
-**Returns**: `array`array of new pointers
+**Returns**: `int`index
 
 ***
-## expand
-### expand()  &#x21e8; `bool`
+## setOctet
+### setOctet(v, data, d)  &#x21e8; `undefined`
 
-Expands the internal storage buffer. This is a VERY EXPENSIVE OPERATION and
-should be avoided until neccessary.
+Sets the data for each element in an octet. Pointers are managed automatically.
+This can be a big performance boost when you have multiple voxels to write to the
+same octet, since it avoids redundant traversal. Octet location is automatically
+derived from the given vector so it doesn't have to point at the first voxel in
+the octet. If the octet doesn't currently exist in the tree it will be initialized.
+
+**Example**:
+```js
+let voc = new Voctopus(6);
+let data = array[
+	 {}, // members may be empty, but must be present so the indexes are correct
+	 {r:210,g:12,b:14,a:15}, // can use all properties
+	 {a:7},   // or
+	 {g:82},  // any
+	 {b:36},  // combination
+	 {r:255}, // thereof
+	 {},
+	 {}
+];
+// in this example, walk to the second-lowest depth to find the pointer
+voc.set.octet([0,0,1], data); // and done!
+```
 
 
+**Parameters**
 
+| name | type | description |
+|------|------|-------------|
+| **v** | `vector` | position vector for target octet |
+| **data** | `array` | data to write, as an array of 8 objects (see example) |
+| **d** | `depth` | depth to write at (default max depth) |
 
-
-**Returns**: `bool`true if the voctopus was expanded, otherwise false
+**Returns**: `undefined`
 
 ***
 ## getOctet
@@ -259,44 +301,6 @@ voc.getOctet([0,0,0], 3)
 | **d** | `depth` | depth to write at (default max depth) |
 
 **Returns**: `array`array of 8 voxels ordered by identity (@see voctopus/util#octetIdentity)
-
-***
-## setOctet
-### setOctet(v, data, d)  &#x21e8; `undefined`
-
-Sets the data for each element in an octet. Pointers are managed automatically.
-This can be a big performance boost when you have multiple voxels to write to the
-same octet, since it avoids redundant traversal. Octet location is automatically
-derived from the given vector so it doesn't have to point at the first voxel in
-the octet. If the octet doesn't currently exist in the tree it will be initialized.
-
-**Example**:
-```js
-let voc = new Voctopus(6, schemas.RGBM);
-let data = array[
-	 {}, // members may be empty, but must be present so the indexes are correct
-	 {r:210,g:12,b:14,m:2}, // can use all properties
-	 {r:7},   // or
-	 {g:82},  // any
-	 {b:36},  // combination
-	 {r:255}, // thereof
-	 {},
-	 {}
-];
-// in this example, walk to the second-lowest depth to find the pointer
-voc.set.octet([0,0,1], data); // and done!
-```
-
-
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **v** | `vector` | position vector for target octet |
-| **data** | `array` | data to write, as an array of 8 objects (see example) |
-| **d** | `depth` | depth to write at (default max depth) |
-
-**Returns**: `undefined`
 
 
 

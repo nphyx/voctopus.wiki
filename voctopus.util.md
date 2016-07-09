@@ -11,8 +11,6 @@
 
  - [octantIdentity](#octantIdentity)
 
- - [octantOffset](#octantOffset)
-
  - [fullOctreeSize](#fullOctreeSize)
 
  - [maxAddressableOctreeDepth](#maxAddressableOctreeDepth)
@@ -25,9 +23,11 @@
 
  - [coordinateSpace](#coordinateSpace)
 
+ - [rayAABB](#rayAABB)
+
 # Description
-This module contains an assortment of functions used internally in Voctopus, as well
-as some functions for analyzing octree properties for experimental purposes (they
+This module contains an assortment of export functions used internally in Voctopus, as well
+as some export functions for analyzing octree properties for experimental purposes (they
 help find "sweet spots" for initial octree memory allocations)
 
 
@@ -92,25 +92,6 @@ x,y,z order they live at identities 0-7.
 | **dm** | `int` | maximum depth |
 
 **Returns**: `int`identity
-
-***
-## octantOffset
-### octantOffset(vector, dc, dm, os)  &#x21e8; `int`
-
-Find the offset of an octant.
-
-
-
-**Parameters**
-
-| name | type | description |
-|------|------|-------------|
-| **vector** | `vector` | representing the absolute coordinate of a voxel at max depth |
-| **dc** | `int` | current depth (zero-indexed) |
-| **dm** | `int` | maximum depth |
-| **os** | `int` | octant size |
-
-**Returns**: `int`offset
 
 ***
 ## fullOctreeSize
@@ -213,6 +194,25 @@ Find the coordinate space (size of a single octree axis) for a given depth.
 |------|------|-------------|
 | **depth** | `int` | octree depth |
 
+
+***
+## rayAABB
+### rayAABB(bs, be, ro, rd)  &#x21e8; 
+
+Check the ray - box intersection of a voxel (which is an axis-aligned bounding box)
+
+
+
+**Parameters**
+
+| name | type | description |
+|------|------|-------------|
+| **bs** | `vector` | box start (top, left, back) |
+| **be** | `vector` | box end (bottom, right, front) |
+| **ro** | `vector` | ray origin |
+| **rd** | `vector` | inverse of ray direction (inverse should be precalculated) |
+
+**Returns**: bool true if there was a hit, otherwise false
 
 
 
