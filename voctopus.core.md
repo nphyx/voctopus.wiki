@@ -19,7 +19,7 @@
 
  - [setVoxel](#setVoxel)
 
- - [traverse](#traverse)
+ - [seek](#seek)
 
  - [setOctet](#setOctet)
 
@@ -220,8 +220,8 @@ voc.setVoxel([13,22,1], {r:122,g:187,b:1234,m:7}, 4); // 1536 (index)
 **Returns**: `index`pointer to the voxel that was set
 
 ***
-## traverse
-### traverse(v, depth)  &#x21e8; `int`
+## seek
+### seek(v, depth)  &#x21e8; `int`
 
 Steps through the tree until it finds the deepest voxel at the given coordinate,
 up to the given depth.
@@ -277,7 +277,7 @@ voc.set.octet([0,0,1], data); // and done!
 
 ***
 ## getOctet
-### getOctet(v, d)  &#x21e8; `array`
+### getOctet(v, out, d)  &#x21e8; `array`
 
 Gets an array of each voxel in an octet. Pointers are managed automatically.
 This can be a big performance boost when you have multiple voxels to write to the
@@ -298,7 +298,8 @@ voc.getOctet([0,0,0], 3)
 | name | type | description |
 |------|------|-------------|
 | **v** | `vector` | coordinates of voxel |
-| **d** | `depth` | depth to write at (default max depth) |
+| **out** | `octet` | (optional) a collection of 8 voxels to store output |
+| **d** | `depth` | (optional, default max depth) depth to write at |
 
 **Returns**: `array`array of 8 voxels ordered by identity (@see voctopus/util#octetIdentity)
 
